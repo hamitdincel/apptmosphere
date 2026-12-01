@@ -1,0 +1,59 @@
+:root {
+  --ink: #0f1115;
+  --ink-2: #1a1d23;
+  --paper: #ffffff;
+  --panel: #f5f6f8;
+  --line: #e6e8ec;
+  --muted: #5b6170;
+  --acc: #00a86b;
+  --acc-dark: #008f5b;
+  --radius: 14px;
+  --max: 1200px;
+}
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.6 'Inter Tight', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3 { line-height: 1.08; letter-spacing: -0.025em; margin: 0; font-weight: 700; }
+
+.container { max-width: var(--max); margin: 0 auto; padding-inline: max(5vw, 16px); }
+.section { padding-block: clamp(64px, 9vw, 120px); }
+.section-head { display: grid; gap: 12px; margin-bottom: clamp(32px, 5vw, 56px); max-width: 640px; }
+.section-head h2 { font-size: clamp(32px, 4.4vw, 48px); }
+.section-head p { margin: 0; color: var(--muted); font-size: 18px; }
+.dark { background: var(--ink); color: var(--paper); }
+.dark .section-head p { color: #aab0bb; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1px solid transparent;
+  font: 600 16px 'Inter Tight', system-ui, sans-serif; text-decoration: none; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.btn-primary { background: var(--acc); color: #fff; }
+.btn-primary:hover { background: var(--acc-dark); }
+.btn-ghost { border-color: currentColor; color: inherit; background: transparent; }
+.btn-ghost:hover { background: rgba(255,255,255,.08); }
+.btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid var(--acc); outline-offset: 2px;
+}
+.btn[disabled] { opacity: .6; cursor: progress; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}
+
+.more-row { margin-top: clamp(28px, 4vw, 40px); }
+.more-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--acc-dark); text-decoration: none; }
+.more-link:hover { text-decoration: underline; }
+.dark .more-link { color: var(--acc); }
