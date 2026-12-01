@@ -9,7 +9,7 @@ defineProps({ sections: { type: Array, required: true } }) // [{ h2, paragraphs?
       <article v-for="sec in sections" :key="sec.h2" class="block">
         <h2>{{ sec.h2 }}</h2>
         <p v-for="(p, i) in sec.paragraphs || []" :key="i">{{ p }}</p>
-        <ul v-if="sec.list" class="checks">
+        <ul v-if="sec.list && sec.list.length" class="checks">
           <li v-for="item in sec.list" :key="item">{{ item }}</li>
         </ul>
       </article>

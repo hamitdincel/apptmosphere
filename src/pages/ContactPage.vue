@@ -1,8 +1,12 @@
 <script setup>
-import { pages } from '../data/pages.js'
+import { computed } from 'vue'
+import { useContent } from '../content.js'
 import PageHero from '../components/PageHero.vue'
 import ContactSection from '../components/ContactSection.vue'
-const p = pages.iletisim
+
+
+const c = useContent()
+const p = computed(() => c.pages.iletisim)
 </script>
 
 <template>

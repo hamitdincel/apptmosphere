@@ -27,42 +27,57 @@ npm start       # Express hem API'yi hem dist/ içindeki siteyi 3001 portunda su
 Port değiştirmek için: `PORT=8080 npm start`
 Alan adı farklıysa: `SITE_URL=https://alanadiniz.com npm run build` (canonical, sitemap ve yapısal veri bu adresi kullanır).
 
+## İçerik ve yönetim paneli
+
+Sitenin tüm içeriği SQLite veritabanında (`data/site.db`) durur ve `/yonetim`
+adresindeki panelden düzenlenir. Veritabanı ilk açılışta `server/seed.json`
+dosyasındaki başlangıç içeriğiyle dolar.
+
+```bash
+npm run yonetici -- admin    # yönetici hesabı oluşturur / şifre sıfırlar (şifre bir kez gösterilir)
+```
+
+- Panel formları `shared/schema.js` içindeki şemadan otomatik oluşur; sunucu da
+  kaydedilen veriyi aynı şemayla doğrular. Yeni bir alan için yalnızca şemaya ekleme yapın
+  ve bileşende kullanın.
+- Sayfalar istek anında sunucuda üretilir (SSR) ve önbelleğe alınır; panelden
+  kaydedince önbellek temizlenir.
+- Sitemap ve robots.txt sunucu tarafından içerikten üretilir.
+
 ## SEO
 
-- Her sayfa derleme anında tam HTML olarak üretilir (`scripts/prerender.js`), tarayıcıda Vue ile canlanır.
-- Sayfalar: `/`, `/hizmetler`, `/projeler`, `/surec`, `/sss`, `/iletisim` ve hizmet detayları `/ios-uygulama-gelistirme`, `/android-uygulama-gelistirme`, `/mobil-uygulama-tasarimi`.
-- Alt sayfa metinleri `src/data/pages.js`, hizmet detayları `src/data/services.js` içinde. Yeni hizmet sayfası için `services.js` dosyasına kayıt eklemek yeterli; rota, sitemap ve yapısal veri otomatik oluşur.
-- Başlık, açıklama, canonical, Open Graph ve JSON-LD (ProfessionalService, WebSite, Service, BreadcrumbList, FAQPage) `src/seo.js` içinde.
-- `sitemap.xml` ve `robots.txt` derleme sırasında üretilir. Bilinmeyen adresler gerçek 404 döner; sondaki `/` ve `.html` 301 ile temiz adrese yönlenir.
-- Site bilgileri (alan adı, e-posta, sosyal profiller): `src/data/site.js`. SSS metinleri: `src/data/faqs.js`.
+- Başlık, açıklama, canonical, Open Graph ve JSON-LD (ProfessionalService, WebSite, Service, BreadcrumbList, FAQPage): `src/seo.js`, değerler panelden.
+- Bilinmeyen adresler gerçek 404 döner; sondaki `/` ve `.html` 301 ile temiz adrese yönlenir.
+- Alan adı: derlemede `SITE_URL` (varsayılan `https://www.apptmosphere.com`).
 
 ## API
 
 | Yöntem | Yol | Açıklama |
 |---|---|---|
 | GET | `/api/health` | Sağlık kontrolü |
-| GET | `/api/projects` | Proje listesi (`src/data/projects.js`, örnek veri) |
-| POST | `/api/contact` | İletişim formu. Alanlar: `name`, `email`, `budget`, `message`. Mesajlar `data/messages.json` dosyasına kaydedilir. |
+| * | `/api/admin/*` | Panel API'si (oturum gerekir) |
+| GET | `/api/content` | Sitenin tüm (herkese açık) içeriği |
+| POST | `/api/contact` | İletişim formu. Alanlar: `name`, `email`, `budget`, `message`. Mesajlar veritabanına kaydedilir, panelde görünür. |
 
 İletişim formunda doğrulama, IP başına dakikada 5 istek sınırı ve bot tuzağı (gizli `website` alanı) vardır.
 
 ## Yapı
 
 ```
-server/index.js         Express API ve üretim sunucusu
-scripts/prerender.js    Sayfaları HTML olarak üretir, sitemap/robots yazar
-src/App.vue             Sayfa iskeleti (header, RouterView, footer)
-src/pages/              Ana sayfa, Hizmetler, Projeler, Süreç, SSS, İletişim, hizmet detay şablonu, 404
-src/components/         Header, Hero, Hizmetler, İşler, Süreç, SSS, İletişim, Footer, LogoMark
-src/data/               Site bilgileri, hizmet içerikleri, SSS, projeler
-src/seo.js              Meta etiketler ve yapısal veri
-src/style.css           Renkler ve ortak stiller
-public/favicon.svg      Logo
-data/messages.json      Gelen form mesajları (git'e eklenmez)
+server/index.js         Express: API, panel API'si, SSR ve önbellek
+server/db.js            SQLite (içerik, mesajlar, yönetici, oturumlar)
+server/auth.js          Giriş, oturum, şifre
+server/yonetici.js      Yönetici hesabı oluşturma / şifre sıfırlama
+server/seed.json        Başlangıç içeriği
+shared/schema.js        İçerik şeması ve doğrulama (panel + sunucu)
+src/                    Site (Vue): sayfalar, bileşenler, SEO
+src/admin/              Yönetim paneli (Vue)
+deploy/                 Sunucuya yükleme betikleri; ayarlar için deploy/ayarlar.env.ornek'i
+                        deploy/ayarlar.env olarak kopyalayıp doldurun (git'e eklenmez)
+data/                   Veritabanı ve yüklenen görseller (git'e eklenmez)
 ```
 
 ## Yapılacaklar
 
-- `src/data/projects.js` içindeki örnek projeleri gerçek işlerle değiştirin.
-- Footer'daki e-posta adresini gerçek adresle değiştirin.
-- Form mesajlarının e-posta ile gelmesi için Nodemailer veya Resend gibi bir servis ekleyin.
+- Paneldeki **Projeler** bölümünden örnek projeleri gerçek işlerle değiştirin.
+- Form mesajlarının e-postayla da gelmesi için bir e-posta servisi (SMTP) eklenebilir.

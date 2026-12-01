@@ -1,5 +1,6 @@
 <script setup>
-import { services } from '../data/services.js'
+import { useContent } from '../content.js'
+const c = useContent()
 </script>
 
 <template>
@@ -10,10 +11,10 @@ import { services } from '../data/services.js'
       <p class="muted">Sayfa taşınmış ya da kaldırılmış olabilir. Aşağıdaki bağlantılardan devam edebilirsiniz.</p>
       <ul>
         <li><RouterLink to="/">Ana sayfa</RouterLink></li>
-        <li><RouterLink to="/hizmetler">Hizmetler</RouterLink></li>
-        <li><RouterLink to="/projeler">Projeler</RouterLink></li>
-        <li><RouterLink to="/iletisim">İletişim</RouterLink></li>
-        <li v-for="s in services" :key="s.slug"><RouterLink :to="'/' + s.slug">{{ s.name }}</RouterLink></li>
+        <li><RouterLink to="/hizmetler">{{ c.pages.hizmetler.name }}</RouterLink></li>
+        <li><RouterLink to="/projeler">{{ c.pages.projeler.name }}</RouterLink></li>
+        <li><RouterLink to="/iletisim">{{ c.pages.iletisim.name }}</RouterLink></li>
+        <li v-for="s in c.services" :key="s.slug"><RouterLink :to="'/' + s.slug">{{ s.name }}</RouterLink></li>
       </ul>
     </div>
   </section>

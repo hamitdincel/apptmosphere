@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { services, serviceBySlug } from '../data/services.js'
+import { useContent } from '../content.js'
 import PageHero from '../components/PageHero.vue'
 import ContentBlocks from '../components/ContentBlocks.vue'
 import ProcessSection from '../components/ProcessSection.vue'
@@ -8,11 +8,12 @@ import FaqSection from '../components/FaqSection.vue'
 import CtaBand from '../components/CtaBand.vue'
 
 const props = defineProps({ slug: { type: String, required: true } })
-const s = computed(() => serviceBySlug[props.slug])
-const others = computed(() => services.filter(x => x.slug !== props.slug))
+const c = useContent()
+const s = computed(() => c.services.find(x => x.slug === props.slug))
+const others = computed(() => c.services.filter(x => x.slug !== props.slug))
 const crumbs = computed(() => [
   { to: '/', label: 'Ana sayfa' },
-  { to: '/hizmetler', label: 'Hizmetler' },
+  { to: '/hizmetler', label: c.pages.hizmetler.name },
   { label: s.value.name }
 ])
 </script>
@@ -20,10 +21,10 @@ const crumbs = computed(() => [
 <template>
   <PageHero :crumbs="crumbs" :title="s.h1" :lead="s.lead">
     <div class="cta">
-      <RouterLink to="/iletisim" class="btn btn-primary">Ücretsiz teklif alın</RouterLink>
-      <RouterLink to="/projeler" class="btn btn-ghost">Projelere göz atın</RouterLink>
+      <RouterLink to="/iletisim" class="btn btn-primary">{{ c.cta.button }}</RouterLink>
+      <RouterLink to="/projeler" class="btn btn-ghost">{{ c.home.secondaryButton }}</RouterLink>
     </div>
-    <dl class="facts">
+    <dl v-if="s.highlights.length" class="facts">
       <div v-for="h in s.highlights" :key="h.value">
         <dt>{{ h.value }}</dt>
         <dd>{{ h.label }}</dd>
@@ -31,11 +32,11 @@ const crumbs = computed(() => [
     </dl>
   </PageHero>
 
-  <ContentBlocks :sections="s.sections" />
-  <ProcessSection :more="{ to: '/surec', label: 'Sürecin ayrıntıları' }" />
-  <FaqSection :faqs="s.faqs" :title="`${s.name} hakkında sık sorulan sorular`" />
+  <ContentBlocks v-if="s.sections.length" :sections="s.sections" />
+  <ProcessSection v-if="c.steps.length" :more="{ to: '/surec', label: 'Sürecin ayrıntıları' }" />
+  <FaqSection v-if="s.faqs.length" :faqs="s.faqs" :title="`${s.name} hakkında sık sorulan sorular`" />
 
-  <section class="section others">
+  <section v-if="others.length" class="section others">
     <div class="container">
       <div class="section-head">
         <h2>Diğer hizmetlerimiz</h2>

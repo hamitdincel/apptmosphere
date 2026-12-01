@@ -1,18 +1,12 @@
 <script setup>
 import { reactive, ref } from 'vue'
-import { site } from '../data/site.js'
+import { useContent } from '../content.js'
 
 defineProps({ head: { type: Boolean, default: true } })
 
-const budgets = [
-  { value: '<50k', label: '50.000 ₺ altı' },
-  { value: '50-150k', label: '50.000 – 150.000 ₺' },
-  { value: '150-300k', label: '150.000 – 300.000 ₺' },
-  { value: '300k+', label: '300.000 ₺ üzeri' },
-  { value: 'belirsiz', label: 'Henüz bilmiyorum' }
-]
-
-const empty = () => ({ name: '', email: '', budget: 'belirsiz', message: '', website: '' })
+const c = useContent()
+const defaultBudget = () => (c.contact.budgets.find(b => b.value === 'belirsiz') || c.contact.budgets[c.contact.budgets.length - 1] || {}).value || ''
+const empty = () => ({ name: '', email: '', budget: defaultBudget(), message: '', website: '' })
 const form = reactive(empty())
 const errors = ref({})
 const status = ref('idle') // idle | sending | sent | error
@@ -52,22 +46,21 @@ async function submit() {
           <h2>Aklınızdaki uygulamayı anlatın, ücretsiz teklif alın.</h2>
           <p>Bir iş günü içinde dönüş yapıyoruz. İlk görüşme ve kapsam önerisi ücretsiz.</p>
         </div>
-        <ul class="points">
-          <li>Gizlilik sözleşmesi imzalamaya hazırız</li>
-          <li>Kaynak kod ve tüm haklar size ait</li>
-          <li>Sabit fiyat ya da sprint bazlı çalışma</li>
+        <ul v-if="c.contact.points.length" class="points">
+          <li v-for="(pt, i) in c.contact.points" :key="i">{{ pt }}</li>
         </ul>
         <address class="direct">
           <span>Doğrudan yazın</span>
-          <a :href="'mailto:' + site.email">{{ site.email }}</a>
-          <span>{{ site.city }}, Türkiye</span>
+          <a :href="'mailto:' + c.site.email">{{ c.site.email }}</a>
+          <a v-if="c.site.phone" :href="'tel:' + c.site.phone.replace(/[^+0-9]/g, '')">{{ c.site.phone }}</a>
+          <span>{{ c.site.city }}, Türkiye</span>
         </address>
       </div>
 
       <div class="panel">
         <div v-if="status === 'sent'" class="done" role="status">
-          <h3>Teşekkürler, mesajınız alındı.</h3>
-          <p>En kısa sürede e-posta ile size dönüş yapacağız.</p>
+          <h3>{{ c.contact.successTitle }}</h3>
+          <p v-if="c.contact.successText">{{ c.contact.successText }}</p>
           <button class="btn btn-primary" @click="status = 'idle'">Yeni mesaj yaz</button>
         </div>
 
@@ -82,15 +75,15 @@ async function submit() {
             <input id="email" v-model="form.email" type="email" autocomplete="email" :aria-invalid="!!errors.email" />
             <small v-if="errors.email" class="err">{{ errors.email }}</small>
           </div>
-          <div class="field">
+          <div v-if="c.contact.budgets.length" class="field">
             <label for="budget">Tahmini bütçe</label>
             <select id="budget" v-model="form.budget">
-              <option v-for="b in budgets" :key="b.value" :value="b.value">{{ b.label }}</option>
+              <option v-for="b in c.contact.budgets" :key="b.value" :value="b.value">{{ b.label }}</option>
             </select>
           </div>
           <div class="field">
             <label for="message">Projeniz</label>
-            <textarea id="message" v-model="form.message" rows="5" placeholder="Uygulama ne yapacak, kimler kullanacak, bir son tarih var mı?" :aria-invalid="!!errors.message"></textarea>
+            <textarea id="message" v-model="form.message" rows="5" :placeholder="c.contact.messagePlaceholder" :aria-invalid="!!errors.message"></textarea>
             <small v-if="errors.message" class="err">{{ errors.message }}</small>
           </div>
           <div class="hp" aria-hidden="true">

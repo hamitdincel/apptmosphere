@@ -1,15 +1,17 @@
-import { createSSRApp, createApp as createClientApp } from 'vue'
+import { createSSRApp, createApp as createClientApp, readonly } from 'vue'
 import App from './App.vue'
 import { createAppRouter } from './router.js'
 import { pageSeo, applyHead } from './seo.js'
+import { CONTENT_KEY } from './content.js'
 
-// hydrate: true → derleme anında üretilmiş HTML'in üzerine bağlanır
-export function createApp({ hydrate = true } = {}) {
+// hydrate: true → sunucunun ürettiği HTML'in üzerine bağlanır
+export function createApp({ hydrate = true, content }) {
   const app = hydrate ? createSSRApp(App) : createClientApp(App)
-  const router = createAppRouter()
+  app.provide(CONTENT_KEY, readonly(content))
+  const router = createAppRouter(content)
   app.use(router)
   if (!import.meta.env.SSR) {
-    router.afterEach(to => applyHead(pageSeo(to.meta.seo, to.meta)))
+    router.afterEach(to => applyHead(pageSeo(content, to.meta)))
   }
   return { app, router }
 }

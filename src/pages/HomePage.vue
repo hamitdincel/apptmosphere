@@ -5,14 +5,16 @@ import WorkSection from '../components/WorkSection.vue'
 import ProcessSection from '../components/ProcessSection.vue'
 import FaqSection from '../components/FaqSection.vue'
 import CtaBand from '../components/CtaBand.vue'
-import { homeFaqs } from '../data/faqs.js'
+import { useContent } from '../content.js'
+
+const c = useContent()
 </script>
 
 <template>
   <HeroSection />
-  <ServicesSection :more="{ to: '/hizmetler', label: 'Tüm hizmetlerimiz' }" />
-  <WorkSection :limit="2" :filterable="false" :more="{ to: '/projeler', label: 'Tüm projeler' }" />
-  <ProcessSection :more="{ to: '/surec', label: 'Sürecin ayrıntıları' }" />
-  <FaqSection :faqs="homeFaqs.slice(0, 3)" title="Mobil uygulama geliştirme hakkında sık sorulan sorular" :more="{ to: '/sss', label: 'Tüm sorular' }" />
+  <ServicesSection v-if="c.cards.length" :more="{ to: '/hizmetler', label: 'Tüm hizmetlerimiz' }" />
+  <WorkSection v-if="c.home.workCount && c.projects.length" :limit="c.home.workCount" :filterable="false" :more="{ to: '/projeler', label: 'Tüm projeler' }" />
+  <ProcessSection v-if="c.steps.length" :more="{ to: '/surec', label: 'Sürecin ayrıntıları' }" />
+  <FaqSection v-if="c.home.faqCount && c.faqs.length" :faqs="c.faqs.slice(0, c.home.faqCount)" :title="c.home.faqTitle" :more="{ to: '/sss', label: 'Tüm sorular' }" />
   <CtaBand />
 </template>

@@ -1,35 +1,41 @@
-import { site } from './data/site.js'
-import { services, serviceBySlug } from './data/services.js'
-import { homeFaqs } from './data/faqs.js'
-import { pages } from './data/pages.js'
+import { PAGE_PATHS } from '../shared/schema.js'
+import { SITE_URL } from './content.js'
 
-const abs = path => site.url + (path === '/' ? '/' : path)
-const ORG_ID = `${site.url}/#organization`
-const WEBSITE_ID = `${site.url}/#website`
+const abs = path => SITE_URL + (path === '/' ? '/' : path)
+const ORG_ID = `${SITE_URL}/#organization`
+const WEBSITE_ID = `${SITE_URL}/#website`
+const LOGO = '/icon-512.png'
+const OG_IMAGE = '/og-image.png'
 
-const organization = () => ({
-  '@type': 'ProfessionalService',
-  '@id': ORG_ID,
-  name: site.name,
-  legalName: site.legalName,
-  url: abs('/'),
-  logo: { '@type': 'ImageObject', url: abs(site.logo), width: 512, height: 512 },
-  image: abs(site.ogImage),
-  email: site.email,
-  description: 'Apptmosphere, iOS ve Android için uçtan uca mobil uygulama tasarlayan ve geliştiren bir yazılım stüdyosudur.',
-  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.country },
-  areaServed: { '@type': 'Country', name: 'Türkiye' },
-  knowsAbout: ['Mobil uygulama geliştirme', 'iOS uygulama geliştirme', 'Android uygulama geliştirme', 'Swift', 'SwiftUI', 'Kotlin', 'Jetpack Compose', 'UI/UX tasarım'],
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Mobil uygulama hizmetleri',
-    itemListElement: services.map(s => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.name, url: abs('/' + s.slug) }
-    }))
-  },
-  ...(site.sameAs.length ? { sameAs: site.sameAs } : {})
-})
+function organization(c) {
+  const s = c.site
+  return {
+    '@type': 'ProfessionalService',
+    '@id': ORG_ID,
+    name: s.name,
+    ...(s.legalName ? { legalName: s.legalName } : {}),
+    url: abs('/'),
+    logo: { '@type': 'ImageObject', url: abs(LOGO), width: 512, height: 512 },
+    image: abs(OG_IMAGE),
+    email: s.email,
+    ...(s.phone ? { telephone: s.phone } : {}),
+    ...(s.description ? { description: s.description } : {}),
+    address: { '@type': 'PostalAddress', addressLocality: s.city, addressCountry: 'TR' },
+    areaServed: { '@type': 'Country', name: 'Türkiye' },
+    ...(s.knowsAbout.length ? { knowsAbout: s.knowsAbout } : {}),
+    ...(c.services.length ? {
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Mobil uygulama hizmetleri',
+        itemListElement: c.services.map(x => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: x.name, url: abs('/' + x.slug) }
+        }))
+      }
+    } : {}),
+    ...(s.sameAs.length ? { sameAs: s.sameAs } : {})
+  }
+}
 
 const breadcrumb = items => ({
   '@type': 'BreadcrumbList',
@@ -39,102 +45,60 @@ const breadcrumb = items => ({
 const faqPage = (faqs, path) => ({
   '@type': 'FAQPage',
   '@id': abs(path) + '#sss',
-  mainEntity: faqs.map(f => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a }
-  }))
+  mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
 })
 
-// Her sayfanın başlık, açıklama ve yapısal verisi
-export function pageSeo(routeName, params = {}) {
-  if (routeName === 'home') {
+// Rota için başlık, açıklama ve yapısal veri
+export function pageSeo(c, meta) {
+  if (meta.seo === 'home') {
     return {
       path: '/',
-      title: 'Mobil Uygulama Geliştirme | iOS ve Android | Apptmosphere',
-      description: 'İstanbul merkezli mobil uygulama geliştirme şirketi. iOS ve Android için native uygulama tasarımı, geliştirme ve App Store / Google Play yayını. İlk görüşme ücretsiz.',
+      title: c.home.seoTitle,
+      description: c.home.seoDescription,
       schema: [
-        organization(),
-        {
-          '@type': 'WebSite',
-          '@id': WEBSITE_ID,
-          url: abs('/'),
-          name: site.name,
-          inLanguage: 'tr-TR',
-          publisher: { '@id': ORG_ID }
-        },
-        {
-          '@type': 'WebPage',
-          '@id': abs('/') + '#webpage',
-          url: abs('/'),
-          name: 'Mobil Uygulama Geliştirme | iOS ve Android',
-          isPartOf: { '@id': WEBSITE_ID },
-          about: { '@id': ORG_ID },
-          inLanguage: 'tr-TR'
-        }
+        organization(c),
+        { '@type': 'WebSite', '@id': WEBSITE_ID, url: abs('/'), name: c.site.name, inLanguage: 'tr-TR', publisher: { '@id': ORG_ID } },
+        { '@type': 'WebPage', '@id': abs('/') + '#webpage', url: abs('/'), name: c.home.seoTitle, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': ORG_ID }, inLanguage: 'tr-TR' }
       ]
     }
   }
 
-  if (routeName === 'page') {
-    const p = pages[params.page]
-    const pageType = { hizmetler: 'CollectionPage', projeler: 'CollectionPage', iletisim: 'ContactPage' }[params.page] || 'WebPage'
+  if (meta.seo === 'page') {
+    const p = c.pages[meta.page]
+    const path = PAGE_PATHS[meta.page]
+    const type = { hizmetler: 'CollectionPage', projeler: 'CollectionPage', iletisim: 'ContactPage' }[meta.page] || 'WebPage'
     return {
-      path: p.path,
+      path,
       title: p.metaTitle,
       description: p.metaDescription,
       schema: [
-        organization(),
-        {
-          '@type': pageType,
-          '@id': abs(p.path) + '#webpage',
-          url: abs(p.path),
-          name: p.metaTitle,
-          description: p.metaDescription,
-          isPartOf: { '@id': WEBSITE_ID },
-          about: { '@id': ORG_ID },
-          inLanguage: 'tr-TR'
-        },
-        breadcrumb([{ name: 'Ana sayfa', path: '/' }, { name: p.name, path: p.path }]),
-        ...(params.page === 'sss' ? [faqPage(homeFaqs, p.path)] : [])
+        organization(c),
+        { '@type': type, '@id': abs(path) + '#webpage', url: abs(path), name: p.metaTitle, description: p.metaDescription, isPartOf: { '@id': WEBSITE_ID }, about: { '@id': ORG_ID }, inLanguage: 'tr-TR' },
+        breadcrumb([{ name: 'Ana sayfa', path: '/' }, { name: p.name, path }]),
+        ...(meta.page === 'sss' && c.faqs.length ? [faqPage(c.faqs, path)] : [])
       ]
     }
   }
 
-  if (routeName === 'service') {
-    const s = serviceBySlug[params.slug]
-    if (!s) return pageSeo('notfound')
+  if (meta.seo === 'service') {
+    const s = c.services.find(x => x.slug === meta.slug)
     const path = '/' + s.slug
     return {
       path,
       title: s.metaTitle,
       description: s.metaDescription,
       schema: [
-        organization(),
-        {
-          '@type': 'Service',
-          '@id': abs(path) + '#service',
-          name: s.name,
-          serviceType: s.name,
-          description: s.metaDescription,
-          url: abs(path),
-          provider: { '@id': ORG_ID },
-          areaServed: { '@type': 'Country', name: 'Türkiye' },
-          inLanguage: 'tr-TR'
-        },
-        breadcrumb([
-          { name: 'Ana sayfa', path: '/' },
-          { name: 'Hizmetler', path: '/hizmetler' },
-          { name: s.name, path }
-        ]),
-        faqPage(s.faqs, path)
+        organization(c),
+        { '@type': 'Service', '@id': abs(path) + '#service', name: s.name, serviceType: s.name, description: s.metaDescription, url: abs(path), provider: { '@id': ORG_ID }, areaServed: { '@type': 'Country', name: 'Türkiye' }, inLanguage: 'tr-TR' },
+        breadcrumb([{ name: 'Ana sayfa', path: '/' }, { name: c.pages.hizmetler.name, path: PAGE_PATHS.hizmetler }, { name: s.name, path }]),
+        ...(s.faqs.length ? [faqPage(s.faqs, path)] : [])
       ]
     }
   }
 
   return {
     path: null,
-    title: 'Sayfa bulunamadı | Apptmosphere',
+    title: `Sayfa bulunamadı | ${c.site.name}`,
     description: 'Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.',
     noindex: true,
     schema: []
@@ -143,10 +107,10 @@ export function pageSeo(routeName, params = {}) {
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-// Prerender sırasında <head> içine yazılan etiketler
-export function renderHead(seo) {
+// Sunucuda <head> içine yazılan etiketler
+export function renderHead(c, seo) {
   const url = seo.path ? abs(seo.path) : null
-  const img = abs(site.ogImage)
+  const img = abs(OG_IMAGE)
   const tags = [
     `<title>${esc(seo.title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
@@ -155,15 +119,15 @@ export function renderHead(seo) {
     url && `<link rel="alternate" hreflang="tr-TR" href="${url}" />`,
     url && `<link rel="alternate" hreflang="x-default" href="${url}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="${esc(site.name)}" />`,
-    `<meta property="og:locale" content="${site.locale}" />`,
+    `<meta property="og:site_name" content="${esc(c.site.name)}" />`,
+    `<meta property="og:locale" content="tr_TR" />`,
     `<meta property="og:title" content="${esc(seo.title)}" />`,
     `<meta property="og:description" content="${esc(seo.description)}" />`,
     url && `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${img}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Apptmosphere – iOS ve Android mobil uygulama geliştirme" />`,
+    `<meta property="og:image:alt" content="${esc(c.site.name)} – iOS ve Android mobil uygulama geliştirme" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(seo.title)}" />`,
     `<meta name="twitter:description" content="${esc(seo.description)}" />`,
@@ -176,7 +140,7 @@ export function renderHead(seo) {
   return tags.filter(Boolean).join('\n    ')
 }
 
-// İstemci tarafında sayfa değişince başlık/açıklama/canonical'ı günceller
+// Tarayıcıda sayfa değişince başlık/açıklama/canonical'ı günceller
 export function applyHead(seo) {
   if (typeof document === 'undefined') return
   document.title = seo.title
@@ -192,4 +156,24 @@ export function applyHead(seo) {
   }
 }
 
-export const sitemapPaths = ['/', ...Object.values(pages).map(p => p.path), ...services.map(s => '/' + s.slug)]
+export function sitemap(c, lastmod) {
+  const paths = ['/', ...Object.values(PAGE_PATHS), ...c.services.map(s => '/' + s.slug)]
+  const date = lastmod || new Date().toISOString().slice(0, 10)
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map(p => `  <url>
+    <loc>${abs(p)}</loc>
+    <lastmod>${date}</lastmod>
+  </url>`).join('\n')}
+</urlset>
+`
+}
+
+export function robots() {
+  return `User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`
+}

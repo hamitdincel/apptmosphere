@@ -5,10 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -n api,web -c green,blue \"node --watch server/index.js\" \"vite\"",
-    "build": "vite build && vite build --ssr src/entry-server.js --outDir dist-ssr && node scripts/prerender.js",
-    "start": "NODE_ENV=production node server/index.js"
+    "build": "vite build && vite build --ssr src/entry-server.js --outDir dist-ssr",
+    "start": "NODE_ENV=production node server/index.js",
+    "yonetici": "node server/yonetici.js"
   },
   "dependencies": {
+    "better-sqlite3": "^12.11.1",
     "compression": "^1.8.2",
     "express": "^4.22.3",
     "vue": "^3.5.46",

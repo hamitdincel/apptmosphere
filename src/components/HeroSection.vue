@@ -1,25 +1,22 @@
 <script setup>
 import LogoMark from './LogoMark.vue'
+import { useContent } from '../content.js'
 
-const facts = [
-  { value: 'iOS + Android', label: 'Tek ekip, iki platform' },
-  { value: 'Swift · Kotlin', label: 'Native performans' },
-  { value: 'Tasarımdan yayına', label: 'Uçtan uca süreç' }
-]
+const c = useContent()
 </script>
 
 <template>
   <section class="hero dark">
     <div class="container grid">
       <div class="copy">
-        <h1><span class="eyebrow">Mobil uygulama geliştirme · iOS ve Android</span> Fikrinizi App Store'a ve Google Play'e taşıyoruz.</h1>
-        <p class="lead">Apptmosphere, İstanbul merkezli bir mobil uygulama geliştirme stüdyosudur. iOS ve Android için hızlı, sade ve uzun ömürlü native uygulamalar tasarlıyor, geliştiriyor ve mağazada yayına alıyoruz.</p>
+        <h1><span v-if="c.home.eyebrow" class="eyebrow">{{ c.home.eyebrow }}</span> {{ c.home.title }}</h1>
+        <p v-if="c.home.lead" class="lead">{{ c.home.lead }}</p>
         <div class="cta">
-          <RouterLink to="/iletisim" class="btn btn-primary">Projenizi anlatın</RouterLink>
-          <RouterLink to="/projeler" class="btn btn-ghost">Projelere göz atın</RouterLink>
+          <RouterLink to="/iletisim" class="btn btn-primary">{{ c.home.primaryButton }}</RouterLink>
+          <RouterLink to="/projeler" class="btn btn-ghost">{{ c.home.secondaryButton }}</RouterLink>
         </div>
-        <dl class="facts">
-          <div v-for="f in facts" :key="f.value">
+        <dl v-if="c.home.facts.length" class="facts">
+          <div v-for="f in c.home.facts" :key="f.value">
             <dt>{{ f.value }}</dt>
             <dd>{{ f.label }}</dd>
           </div>

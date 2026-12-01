@@ -1,11 +1,16 @@
+<script setup>
+import { useContent } from '../content.js'
+const c = useContent()
+</script>
+
 <template>
   <section class="cta-band">
     <div class="container inner">
       <div>
-        <h2>Aklınızdaki uygulamayı konuşalım.</h2>
-        <p>Bir iş günü içinde dönüş yapıyoruz. İlk görüşme ve kapsam önerisi ücretsiz.</p>
+        <h2>{{ c.cta.title }}</h2>
+        <p v-if="c.cta.text">{{ c.cta.text }}</p>
       </div>
-      <RouterLink to="/iletisim" class="btn btn-light">Ücretsiz teklif alın</RouterLink>
+      <RouterLink to="/iletisim" class="btn btn-light">{{ c.cta.button }}</RouterLink>
     </div>
   </section>
 </template>

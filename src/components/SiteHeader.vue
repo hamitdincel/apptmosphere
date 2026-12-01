@@ -1,13 +1,17 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import LogoMark from './LogoMark.vue'
+import { useContent } from '../content.js'
 
+const c = useContent()
+
+// Menü yazıları kısa tutulur; sayfa adları panelden değişir ama "SSS" kısaltması korunur
 const links = [
-  { to: '/hizmetler', label: 'Hizmetler' },
-  { to: '/projeler', label: 'Projeler' },
-  { to: '/surec', label: 'Süreç' },
-  { to: '/sss', label: 'SSS' },
-  { to: '/iletisim', label: 'İletişim' }
+  { to: '/hizmetler', key: 'hizmetler' },
+  { to: '/projeler', key: 'projeler' },
+  { to: '/surec', key: 'surec' },
+  { to: '/sss', key: 'sss', short: 'SSS' },
+  { to: '/iletisim', key: 'iletisim' }
 ]
 const open = ref(false)
 const scrolled = ref(false)
@@ -19,9 +23,9 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 <template>
   <header class="header" :class="{ scrolled }">
     <div class="container bar">
-      <RouterLink to="/" class="brand" aria-label="Apptmosphere ana sayfa">
+      <RouterLink to="/" class="brand" :aria-label="c.site.name + ' ana sayfa'">
         <LogoMark :size="34" bg="#0f1115" />
-        <span>Apptmosphere</span>
+        <span>{{ c.site.name }}</span>
       </RouterLink>
       <button class="menu-btn" :aria-expanded="open" aria-controls="nav" @click="open = !open">
         <span class="sr">Menü</span>
@@ -31,7 +35,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
         </svg>
       </button>
       <nav id="nav" class="nav" :class="{ open }">
-        <RouterLink v-for="l in links" :key="l.label" :to="l.to" @click="open = false">{{ l.label }}</RouterLink>
+        <RouterLink v-for="l in links" :key="l.key" :to="l.to" @click="open = false">{{ l.short || c.pages[l.key].name }}</RouterLink>
         <RouterLink to="/iletisim" class="btn btn-primary" @click="open = false">Proje başlat</RouterLink>
       </nav>
     </div>

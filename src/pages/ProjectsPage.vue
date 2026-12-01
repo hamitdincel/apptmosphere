@@ -1,9 +1,12 @@
 <script setup>
-import { pages } from '../data/pages.js'
+import { computed } from 'vue'
+import { useContent } from '../content.js'
 import PageHero from '../components/PageHero.vue'
 import WorkSection from '../components/WorkSection.vue'
 import CtaBand from '../components/CtaBand.vue'
-const p = pages.projeler
+
+const c = useContent()
+const p = computed(() => c.pages.projeler)
 </script>
 
 <template>

@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { projects as allProjects } from '../data/projects.js'
+import { useContent } from '../content.js'
+
+const c = useContent()
 
 const props = defineProps({
   head: { type: Boolean, default: true },
@@ -9,11 +11,11 @@ const props = defineProps({
   filterable: { type: Boolean, default: true }
 })
 
-// Projeler derleme anında HTML'e basılır; böylece arama motorları da görür.
-const projects = ref(props.limit ? allProjects.slice(0, props.limit) : allProjects)
+const projects = computed(() => (props.limit ? c.projects.slice(0, props.limit) : c.projects))
 const filter = ref('Tümü')
 
-const filters = computed(() => ['Tümü', 'iOS', 'Android'])
+// Yalnızca projelerde gerçekten kullanılan platformlar filtrede çıkar
+const filters = computed(() => ['Tümü', ...['iOS', 'Android', 'Web'].filter(pl => c.projects.some(p => p.platforms.includes(pl)))])
 const visible = computed(() =>
   filter.value === 'Tümü' ? projects.value : projects.value.filter(p => p.platforms.includes(filter.value))
 )
@@ -25,10 +27,10 @@ const visible = computed(() =>
     <div class="container">
       <div v-if="head || filterable" class="head">
         <div v-if="head" class="section-head">
-          <h2>Geliştirdiğimiz mobil uygulamalar</h2>
-          <p>Seyahatten finansa, farklı sektörlerden iOS ve Android uygulamaları.</p>
+          <h2>{{ c.home.workTitle }}</h2>
+          <p v-if="c.home.workLead">{{ c.home.workLead }}</p>
         </div>
-        <div v-if="filterable" class="filters" role="group" aria-label="Platform filtresi">
+        <div v-if="filterable && filters.length > 2" class="filters" role="group" aria-label="Platform filtresi">
           <button v-for="f in filters" :key="f" :aria-pressed="filter === f" @click="filter = f">{{ f }}</button>
         </div>
       </div>
@@ -36,9 +38,10 @@ const visible = computed(() =>
       <p v-if="!visible.length" class="state">Bu platformda proje yok.</p>
 
       <div v-else class="grid">
-        <article v-for="p in visible" :key="p.id" class="project">
-          <div class="cover" :style="{ background: p.color }" aria-hidden="true">
-            <div class="mini">
+        <article v-for="p in visible" :key="p.name" class="project">
+          <div class="cover" :class="{ photo: p.image }" :style="{ background: p.color }">
+            <img v-if="p.image" :src="p.image" :alt="p.name" loading="lazy" width="800" height="450" />
+            <div v-else class="mini" aria-hidden="true">
               <span class="dot"></span>
               <strong>{{ p.name }}</strong>
               <i></i><i class="short"></i><i></i>
@@ -47,12 +50,13 @@ const visible = computed(() =>
           <div class="meta">
             <div class="title">
               <h3>{{ p.name }}</h3>
-              <span>{{ p.category }}</span>
+              <span v-if="p.category">{{ p.category }}</span>
             </div>
             <p>{{ p.summary }}</p>
-            <ul>
+            <ul v-if="p.platforms.length">
               <li v-for="pl in p.platforms" :key="pl">{{ pl }}</li>
             </ul>
+            <a v-if="p.link" :href="p.link" class="visit" target="_blank" rel="noopener">Uygulamayı görüntüle <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>
@@ -71,6 +75,10 @@ const visible = computed(() =>
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .project { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .cover { aspect-ratio: 16 / 9; display: flex; align-items: flex-end; justify-content: center; padding-top: 32px; }
+.cover.photo { padding: 0; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.visit { align-self: flex-start; margin-top: 6px; color: var(--acc-dark); font-weight: 600; font-size: 15px; text-decoration: none; }
+.visit:hover { text-decoration: underline; }
 .mini { width: 44%; height: 86%; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -10px 30px rgba(0,0,0,.15); }
 .mini .dot { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); }
 .mini strong { font-size: 18px; }

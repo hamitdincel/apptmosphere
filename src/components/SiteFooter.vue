@@ -1,6 +1,7 @@
 <script setup>
 import LogoMark from './LogoMark.vue'
-import { services } from '../data/services.js'
+import { useContent } from '../content.js'
+const c = useContent()
 const year = new Date().getFullYear()
 </script>
 
@@ -10,33 +11,34 @@ const year = new Date().getFullYear()
       <div class="brand">
         <LogoMark :size="44" bg="#1a1d23" />
         <div>
-          <strong>Apptmosphere</strong>
-          <p>İstanbul merkezli, iOS ve Android için mobil uygulama geliştirme stüdyosu.</p>
+          <strong>{{ c.site.name }}</strong>
+          <p v-if="c.site.footerText">{{ c.site.footerText }}</p>
         </div>
       </div>
       <div class="cols">
         <div>
-          <p class="h">Hizmetler</p>
+          <p class="h">{{ c.pages.hizmetler.name }}</p>
           <RouterLink to="/hizmetler">Tüm hizmetler</RouterLink>
-          <RouterLink v-for="s in services" :key="s.slug" :to="'/' + s.slug">{{ s.name }}</RouterLink>
+          <RouterLink v-for="s in c.services" :key="s.slug" :to="'/' + s.slug">{{ s.name }}</RouterLink>
         </div>
         <div>
           <p class="h">Sayfalar</p>
           <RouterLink to="/">Ana sayfa</RouterLink>
-          <RouterLink to="/projeler">Projeler</RouterLink>
-          <RouterLink to="/surec">Süreç</RouterLink>
-          <RouterLink to="/sss">Sık sorulan sorular</RouterLink>
-          <RouterLink to="/iletisim">İletişim</RouterLink>
+          <RouterLink to="/projeler">{{ c.pages.projeler.name }}</RouterLink>
+          <RouterLink to="/surec">{{ c.pages.surec.name }}</RouterLink>
+          <RouterLink to="/sss">{{ c.pages.sss.name }}</RouterLink>
+          <RouterLink to="/iletisim">{{ c.pages.iletisim.name }}</RouterLink>
         </div>
         <div>
           <p class="h">İletişim</p>
-          <a href="mailto:hello@apptmosphere.com">hello@apptmosphere.com</a>
-          <span>İstanbul, Türkiye</span>
+          <a :href="'mailto:' + c.site.email">{{ c.site.email }}</a>
+          <a v-if="c.site.phone" :href="'tel:' + c.site.phone.replace(/[^+0-9]/g, '')">{{ c.site.phone }}</a>
+          <span>{{ c.site.city }}, Türkiye</span>
         </div>
       </div>
     </div>
     <div class="container bottom">
-      <span>© {{ year }} Apptmosphere. Tüm hakları saklıdır.</span>
+      <span>© {{ year }} {{ c.site.name }}. Tüm hakları saklıdır.</span>
     </div>
   </footer>
 </template>
